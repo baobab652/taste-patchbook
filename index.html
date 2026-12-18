@@ -1,4 +1,4 @@
-html_content = """<!doctype html>
+<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -21,13 +21,14 @@ button{cursor:pointer;border:0}
 .subtitle{color:#a1876d;font-size:20px}
 
 /* 오늘의 노래 추천 */
-.songbox{margin-top:16px;background:#f0e4d2;border:2px dashed #cbb493;border-radius:18px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.songbox label{font-size:18px;color:#755944;white-space:nowrap;font-weight:bold}
-.songbox input{flex:1;min-width:160px;border:1px solid #cdb99d;border-radius:10px;padding:8px 10px;background:#fffaf0;font-size:17px;outline-color:#b98d77}
-.songbox button{background:#b98d77;color:#fff9ed;padding:8px 14px;border-radius:10px;font-size:17px;box-shadow:0 2px #98715e}
+.songbox{margin-top:16px;background:#f0e4d2;border:2px dashed #cbb493;border-radius:18px;padding:12px 14px;display:flex;flex-wrap:nowrap;align-items:center;gap:10px}
+.songbox label{font-size:18px;color:#755944;white-space:nowrap;font-weight:bold;flex-shrink:0}
+.songbox input{flex:1;min-width:0;border:1px solid #cdb99d;border-radius:10px;padding:8px 10px;background:#fffaf0;font-size:17px;outline-color:#b98d77}
+.songbox button{background:#b98d77;color:#fff9ed;padding:8px 14px;border-radius:10px;font-size:17px;box-shadow:0 2px #98715e;flex-shrink:0}
 .songbox button:active{transform:translateY(1px)}
-.song-saved{width:100%;font-size:17px;color:#6e5541;padding-top:4px;word-break:break-word;display:none}
+.song-saved{flex:1;min-width:0;font-size:18px;color:#6e5541;word-break:break-word;display:none;cursor:pointer;line-height:1.4}
 .song-saved.show{display:block}
+.songbox.is-saved input,.songbox.is-saved button{display:none}
 
 /* 원단 패치보드 */
 .patchboard{padding:12px;background:#d9c6a8;border-radius:18px;margin:17px 0 0;box-shadow:inset 0 0 0 2px #c6ae8b}
@@ -60,7 +61,7 @@ button{cursor:pointer;border:0}
 .fabric{background:#e7d8c2;padding:12px;border-radius:17px;border:2px dashed #c9b18e}
 .patchgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 .patch{border:2px dashed #fff8e9;border-radius:10px;min-height:132px;padding:12px 8px 10px;color:#fffaf0;text-align:center;box-shadow:3px 4px 0 #a58a6a44;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
-.patch:before{content:'⌁ ⌁ ⌁';position:absolute;top:3px;left:0;right:0;font-size:11px;opacity:.7;letter-spacing:2px}
+.patch:before{content:'⌁　⌁　⌁';position:absolute;top:3px;left:0;right:0;font-size:11px;opacity:.7;letter-spacing:2px}
 .patch .pname{font:20px 'Poor Story';margin:10px 0 3px;overflow-wrap:anywhere;text-shadow:0 1px 2px #765b4444;line-height:1.2}
 .patch .meta{font-size:14px;opacity:.95}
 .patch .rating{font-size:14px;margin-top:4px;color:#fff1c8}
@@ -136,7 +137,7 @@ button{cursor:pointer;border:0}
  <div class="subtitle">좋아하는것들 한 땀 한 땀 모으기</div>
 
  <form class="songbox" id="songForm">
-  <label for="songInput">🎵 오늘의 노래 추천</label>
+  <label for="songInput">오늘의 노래추천</label>
   <input id="songInput" maxlength="120" autocomplete="off">
   <button type="submit">등록</button>
   <div class="song-saved" id="songSaved"></div>
@@ -275,7 +276,8 @@ let applyingRemote=false;
 try{
  const saved=JSON.parse(localStorage.getItem(KEY));
  if(saved&&Array.isArray(saved.entries)){
-  data={entries:saved.entries,todaySong:saved.todaySong||'',updatedAt:saved.updatedAt||0};
+  const song=(saved.todaySong||'').trim()==='오라, 달콤한 죽음이여'?'':(saved.todaySong||'');
+  data={entries:saved.entries,todaySong:song,updatedAt:saved.updatedAt||0};
  }
 }catch(e){}
 
@@ -318,13 +320,23 @@ $('swatches').innerHTML=CATEGORIES.map((c,i)=>
 $('kind').innerHTML=CATEGORIES.map(c=>`<option value="${c.name}">${c.emoji} ${c.name}</option>`).join('');
 
 function renderSong(){
+ const form=$('songForm');
  if(data.todaySong){
-  $('songSaved').textContent='♪ '+data.todaySong;
+  $('songSaved').textContent=data.todaySong;
   $('songSaved').classList.add('show');
+  form.classList.add('is-saved');
  }else{
   $('songSaved').classList.remove('show');
+  form.classList.remove('is-saved');
  }
 }
+
+$('songSaved').addEventListener('click',()=>{
+ $('songForm').classList.remove('is-saved');
+ $('songSaved').classList.remove('show');
+ $('songInput').value=data.todaySong||'';
+ $('songInput').focus();
+});
 
 $('songForm').addEventListener('submit',e=>{
  e.preventDefault();
@@ -584,9 +596,3 @@ render();
 </script>
 </body>
 </html>
-"""
-
-with open("index.html", "w", encoding="utf-8") as f:
-    f.write(html_content)
-
-print("Saved index.html v2 successfully.")
