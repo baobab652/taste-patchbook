@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="취향패치북">
+<title>취향패치북</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poor+Story&family=Jua&display=swap');
+:root{--ink:#715743;--muted:#9b8069;--paper:#fff8e9;--edge:#cbb493;--pink:#e8aaa0;--yellow:#e8c878;--green:#9cb79a;--blue:#9eafd0;--lilac:#c1a1c6;--orange:#e5ad7a;--teal:#82b9b5;--rose:#d49cb4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#e9ddca;color:var(--ink);font-family:'Poor Story','Jua',sans-serif;font-size:19px;background-image:radial-gradient(#d7c6ad 1px,transparent 1px);background-size:14px 14px}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0}
+.app{max-width:780px;margin:auto;padding:16px 12px 50px}
+.paper{background:var(--paper);border:2px solid var(--edge);border-radius:25px;padding:18px;box-shadow:0 5px 0 #d6c5ab,0 10px 25px #816d5520;position:relative}
+.topline{display:flex;justify-content:flex-end;align-items:center;color:#967b62;font-size:18px}
+.scissor{font-size:25px;transform:rotate(-12deg);display:inline-block}
+.title{font-family:'Poor Story','Jua',sans-serif;font-size:40px;line-height:1.15;margin:4px 0 3px;color:#755944;letter-spacing:1px}
+.subtitle{color:#a1876d;font-size:20px}
+.sync-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.sync-badge{display:inline-block;font-size:14px;padding:4px 10px;border-radius:99px;background:#f0e4d2;color:#886f57;border:1px dashed #cbb493}
+.sync-badge.live{background:#e4efe3;color:#4f6d4d;border-color:#9cb79a}
+.sync-link{background:#eadcc8;color:#755944;font-size:14px;padding:4px 11px;border-radius:99px;box-shadow:0 2px #d2bfa3}
+
+/* 오늘의 노래 추천 */
+.songbox{margin-top:16px;background:#f0e4d2;border:2px dashed #cbb493;border-radius:18px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.songbox label{font-size:18px;color:#755944;white-space:nowrap;font-weight:bold}
+.songbox input{flex:1;min-width:160px;border:1px solid #cdb99d;border-radius:10px;padding:8px 10px;background:#fffaf0;font-size:17px;outline-color:#b98d77}
+.songbox button{background:#b98d77;color:#fff9ed;padding:8px 14px;border-radius:10px;font-size:17px;box-shadow:0 2px #98715e}
+.songbox button:active{transform:translateY(1px)}
+.song-saved{width:100%;font-size:17px;color:#6e5541;padding-top:4px;word-break:break-word;display:none}
+.song-saved.show{display:block}
+
+/* 원단 패치보드 */
+.patchboard{padding:12px;background:#d9c6a8;border-radius:18px;margin:17px 0 0;box-shadow:inset 0 0 0 2px #c6ae8b}
+.quilt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#f7efdf;padding:10px;border-radius:13px}
+.swatch{min-height:92px;border:2px dashed #fff8e7;border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff9e9;text-shadow:0 1px 2px #765b4444;box-shadow:2px 3px 0 #9d806333;position:relative;overflow:hidden;transition:transform .18s;cursor:pointer;user-select:none;padding:6px 4px}
+.swatch:hover{transform:translateY(-3px) rotate(-1deg)}
+.swatch:active{transform:scale(.95)}
+.swatch b{font-size:28px;line-height:1.1;margin-bottom:4px}
+.swatch small{font-size:15px;color:#fffaf0;opacity:.95;letter-spacing:.5px}
+
+.s1{background-color:var(--pink);background-image:radial-gradient(#fff8e966 1.5px,transparent 2px);background-size:12px 12px}
+.s2{background-color:var(--green);background-image:repeating-linear-gradient(45deg,transparent 0 7px,#ffffff38 7px 9px)}
+.s3{background-color:var(--yellow);background-image:linear-gradient(90deg,#fff5 1px,transparent 1px),linear-gradient(#fff5 1px,transparent 1px);background-size:12px 12px}
+.s4{background-color:var(--blue);background-image:radial-gradient(#fff8 1px,transparent 2px);background-size:8px 8px}
+.s5{background-color:var(--lilac);background-image:repeating-linear-gradient(0deg,transparent 0 8px,#fff4 8px 10px)}
+.s6{background-color:var(--orange);background-image:repeating-linear-gradient(90deg,transparent 0 8px,#fff5 8px 10px)}
+.s7{background-color:var(--teal);background-image:repeating-linear-gradient(45deg,transparent 0 10px,#fff4 10px 12px),repeating-linear-gradient(-45deg,transparent 0 10px,#fff4 10px 12px)}
+.s8{background-color:var(--rose);background-image:radial-gradient(#fff7 2px,transparent 2.5px);background-size:15px 15px}
+
+.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:rotate(0)}20%{transform:rotate(-6deg) scale(1.05)}40%{transform:rotate(6deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}}
+
+/* 이달의 패치북 */
+.section{margin-top:17px}
+.section h2{font:26px 'Poor Story';margin:0 0 12px;color:#795d49}
+.monthnav{display:flex;justify-content:space-between;align-items:center;margin:8px 0 14px;gap:8px}
+.monthnav button{background:#eadcc8;border-radius:12px;padding:10px 18px;font-size:21px;min-width:52px;box-shadow:0 2px #d2bfa3}
+.monthnav button:active{transform:translateY(1px)}
+.monthnav strong{font:26px 'Poor Story'}
+.fabric{background:#e7d8c2;padding:12px;border-radius:17px;border:2px dashed #c9b18e}
+.patchgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.patch{border:2px dashed #fff8e9;border-radius:10px;min-height:132px;padding:12px 8px 10px;color:#fffaf0;text-align:center;box-shadow:3px 4px 0 #a58a6a44;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:center}
+.patch:before{content:'⌁　⌁　⌁';position:absolute;top:3px;left:0;right:0;font-size:11px;opacity:.7;letter-spacing:2px}
+.patch .pname{font:20px 'Poor Story';margin:10px 0 3px;overflow-wrap:anywhere;text-shadow:0 1px 2px #765b4444;line-height:1.2}
+.patch .meta{font-size:14px;opacity:.95}
+.patch .rating{font-size:14px;margin-top:4px;color:#fff1c8}
+.patch .review{font-size:14px;text-align:left;margin-top:6px;line-height:1.3;white-space:pre-wrap;overflow-wrap:anywhere}
+.empty{text-align:center;padding:28px 10px;color:#987d65;font-size:17px;grid-column:1/-1}
+
+.btn{background:#b98d77;color:#fff9ed;padding:13px 16px;border-radius:14px;font-weight:bold;font-size:18px;box-shadow:0 3px #98715e}
+.btn.secondary{background:#e6d7c2;color:#765b48;box-shadow:0 3px #cbb494}
+.btn:active{transform:translateY(1px)}
+.btnrow{display:flex;gap:10px;margin-top:14px}
+.btnrow .btn{flex:1}
+
+.footer{text-align:center;color:#a28a70;font-size:24px;padding:20px}
+
+/* 모달 */
+.modalback{position:fixed;inset:0;background:#47382d77;display:none;align-items:center;justify-content:center;padding:12px;z-index:10}
+.modalback.show{display:flex}
+.modal{width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--paper);border:3px solid var(--edge);border-radius:22px;padding:18px;box-shadow:0 8px 30px #44332255}
+.modalhead{display:flex;justify-content:space-between;align-items:center}
+.close{background:#eadcc8;border-radius:50%;width:38px;height:38px;font-size:24px}
+.formbox{background:#eee2d1;padding:15px;border-radius:16px;margin-top:14px;display:grid;gap:10px;border:1px solid #d4c0a3}
+.formbox label{font-size:18px;color:#8c735d}
+.formbox input,.formbox textarea,.formbox select{width:100%;border:1px solid #cdb99d;border-radius:11px;padding:12px;font-size:18px;background:#fffaf0;outline-color:#b98d77}
+.formbox textarea{min-height:120px;resize:vertical}
+.formtitle{font:26px 'Poor Story';margin:0}
+.stars{display:flex;gap:8px}
+.stars button{font-size:32px;background:none;padding:0;color:#c9bda8}
+.stars button.on{color:#d5a34d}
+.form-actions{display:flex;gap:9px;margin-top:4px}
+.form-actions button{flex:1}
+
+.help-note{font-size:15px;color:#8c735d;line-height:1.45;margin:0}
+
+/* 상세보기 모달 */
+.detail-box{background:#eee2d1;padding:16px;border-radius:16px;margin-top:14px;line-height:1.5;font-size:18px;white-space:pre-wrap;overflow-wrap:anywhere}
+.detail-meta{color:#8c735d;font-size:16px;margin-bottom:8px}
+.detail-stars{color:#d5a34d;font-size:22px;margin-bottom:10px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#715743;color:#fff8e9;padding:10px 18px;border-radius:99px;font-size:16px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+.toast.show{opacity:1}
+
+/* 모바일 최적화 */
+@media(max-width:520px){
+  body{font-size:18px}
+  .app{padding:10px 8px 40px}
+  .paper{padding:14px;border-radius:20px}
+  .title{font-size:34px}
+  .subtitle{font-size:18px}
+  .quilt{grid-template-columns:repeat(3,1fr);gap:7px;padding:8px}
+  .swatch{min-height:84px}
+  .swatch b{font-size:26px}
+  .swatch small{font-size:14px}
+  .patchgrid{grid-template-columns:repeat(3,1fr);gap:7px}
+  .patch{min-height:112px;padding:10px 6px 8px}
+  .patch .pname{font-size:16px}
+  .patch .meta,.patch .rating,.patch .review{font-size:13px}
+  .btnrow{flex-direction:column}
+  .formbox input,.formbox textarea,.formbox select{font-size:17px;padding:12px}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="paper">
+ <div class="topline"><span class="scissor">✂</span></div>
+ <h1 class="title">취향패치북</h1>
+ <div class="subtitle">좋아하는것들 한 땀 한 땀 모으기</div>
+ <div class="sync-row">
+  <span class="sync-badge" id="syncStatus">로컬 저장 모드</span>
+  <button class="sync-link" type="button" id="openSyncModal">Firebase 연동 설정</button>
+ </div>
+
+ <form class="songbox" id="songForm">
+  <label for="songInput">🎵 오늘의 노래 추천</label>
+  <input id="songInput" maxlength="120" autocomplete="off">
+  <button type="submit">등록</button>
+  <div class="song-saved" id="songSaved"></div>
+ </form>
+
+ <div class="patchboard"><div class="quilt" id="swatches"></div></div>
+</header>
+
+<section class="paper section">
+ <h2>🧵 이달의 패치북</h2>
+ <div class="monthnav">
+  <button id="prevMonth" aria-label="이전 달">〈</button>
+  <strong id="monthTitle"></strong>
+  <button id="nextMonth" aria-label="다음 달">〉</button>
+ </div>
+ <div class="fabric"><div class="patchgrid" id="patchGrid"></div></div>
+ <div class="btnrow">
+  <button class="btn" id="backup">기록 백업하기</button>
+  <button class="btn secondary" id="restore">백업 불러오기</button>
+  <input id="restoreFile" type="file" accept="application/json" hidden>
+ </div>
+</section>
+
+<div class="footer">✂</div>
+</main>
+
+<!-- 기록 작성 모달 -->
+<div class="modalback" id="modalBack">
+ <div class="modal">
+  <div class="modalhead">
+   <h2 class="formtitle" id="modalTitle">기록 꿰매기</h2>
+   <button class="close" id="closeModal" aria-label="닫기">×</button>
+  </div>
+  <form id="entryForm" class="formbox">
+   <label for="kind">카테고리</label>
+   <select id="kind"></select>
+   <label for="date">날짜</label>
+   <input id="date" type="date" required>
+   <label for="name">이름</label>
+   <input id="name" required maxlength="120">
+   <label for="progress">진행 상황</label>
+   <input id="progress" maxlength="100">
+   <label for="memo">메모</label>
+   <textarea id="memo"></textarea>
+   <label>별점</label>
+   <div class="stars" id="stars"></div>
+   <div class="form-actions">
+    <button class="btn" type="submit">♡ 저장하기</button>
+    <button class="btn secondary" type="button" id="cancel">취소</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<!-- 기록 상세보기/삭제 모달 -->
+<div class="modalback" id="detailBack">
+ <div class="modal">
+  <div class="modalhead">
+   <h2 class="formtitle" id="detailTitle"></h2>
+   <button class="close" id="closeDetail" aria-label="닫기">×</button>
+  </div>
+  <div class="detail-box">
+   <div class="detail-meta" id="detailMeta"></div>
+   <div class="detail-stars" id="detailStars"></div>
+   <div id="detailMemo"></div>
+  </div>
+  <div class="form-actions" style="margin-top:12px">
+   <button class="btn secondary" type="button" id="deleteEntry">삭제하기</button>
+   <button class="btn" type="button" id="okDetail">닫기</button>
+  </div>
+ </div>
+</div>
+
+<!-- Firebase 동기화 설정 모달 -->
+<div class="modalback" id="syncBack">
+ <div class="modal">
+  <div class="modalhead">
+   <h2 class="formtitle">☁️ Firebase 실시간 연동</h2>
+   <button class="close" id="closeSync" aria-label="닫기">×</button>
+  </div>
+  <form id="syncForm" class="formbox">
+   <p class="help-note">
+    컴퓨터와 휴대폰에서 <strong>같은 동기화 코드</strong>와 <strong>Firebase Config JSON</strong>을 입력하면 실시간으로 자동 연동됩니다.
+   </p>
+   <label for="syncRoom">동기화 코드 (나만 아는 별명/코드)</label>
+   <input id="syncRoom" required maxlength="60" autocomplete="off">
+   <label for="firebaseConfig">Firebase Config (JSON 또는 객체 붙여넣기)</label>
+   <textarea id="firebaseConfig" required style="min-height:140px;font-family:monospace;font-size:14px"></textarea>
+   <div class="form-actions">
+    <button class="btn" type="submit">연동 시작</button>
+    <button class="btn secondary" type="button" id="clearSync">연동 해제</button>
+   </div>
+  </form>
+ </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { initializeApp, getApps } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getFirestore, doc, setDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+const KEY='taste-patchbook-v2';
+const SYNC_KEY='taste-patchbook-firebase-v1';
+const $=id=>document.getElementById(id);
+
+const CATEGORIES=[
+ {name:'게임',emoji:'👽',pattern:'s1',color:'#e8aaa0'},
+ {name:'전시',emoji:'🌏',pattern:'s2',color:'#9cb79a'},
+ {name:'책',emoji:'☕',pattern:'s3',color:'#e8c878'},
+ {name:'영화',emoji:'⏰',pattern:'s4',color:'#9eafd0'},
+ {name:'애니',emoji:'🍥',pattern:'s5',color:'#c1a1c6'},
+ {name:'드라마',emoji:'🐈',pattern:'s6',color:'#e5ad7a'},
+ {name:'공연',emoji:'🧷',pattern:'s7',color:'#82b9b5'},
+ {name:'여행',emoji:'🐾',pattern:'s8',color:'#d49cb4'}
+];
+
+const today=()=>{
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+};
+
+let data={entries:[],todaySong:'',updatedAt:0};
+let month=today().slice(0,7);
+let rating=5;
+let selectedPattern=0;
+let activeEntryId=null;
+let unsubscribeCloud=null;
+let cloudDocRef=null;
+let applyingRemote=false;
+
+try{
+ const saved=JSON.parse(localStorage.getItem(KEY));
+ if(saved&&Array.isArray(saved.entries)){
+  data={entries:saved.entries,todaySong:saved.todaySong||'',updatedAt:saved.updatedAt||0};
+ }
+}catch(e){}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._id);t._id=setTimeout(()=>t.classList.remove('show'),1800)}
+
+function setSyncStatus(text,live=false){
+ const el=$('syncStatus');
+ el.textContent=text;
+ el.classList.toggle('live',live);
+}
+
+async function pushToCloud(){
+ if(!cloudDocRef||applyingRemote) return;
+ try{
+  await setDoc(cloudDocRef,{
+   entries:data.entries,
+   todaySong:data.todaySong||'',
+   updatedAt:data.updatedAt||Date.now()
+  },{merge:true});
+ }catch(e){
+  setSyncStatus('클라우드 저장 실패 (로컬 유지)',false);
+ }
+}
+
+function persist(fromRemote=false){
+ if(!fromRemote) data.updatedAt=Date.now();
+ try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){toast('저장 공간이 부족해요. 백업해 주세요.')}
+ render();
+ if(!fromRemote) pushToCloud();
+}
+
+// 초기 UI 세팅
+$('swatches').innerHTML=CATEGORIES.map((c,i)=>
+ `<button class="swatch ${c.pattern}" data-pattern="${i}" aria-label="${c.name} 패치"><b>${c.emoji}</b><small>${c.name}</small></button>`
+).join('');
+$('kind').innerHTML=CATEGORIES.map(c=>`<option value="${c.name}">${c.emoji} ${c.name}</option>`).join('');
+
+function renderSong(){
+ if(data.todaySong){
+  $('songSaved').textContent='♪ '+data.todaySong;
+  $('songSaved').classList.add('show');
+ }else{
+  $('songSaved').classList.remove('show');
+ }
+}
+
+$('songForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ data.todaySong=$('songInput').value.trim();
+ $('songInput').value='';
+ persist();
+ toast(data.todaySong?'오늘의 노래를 등록했어요!':'노래 추천을 비웠어요.');
+});
+
+function entriesForMonth(){
+ return data.entries
+  .filter(e=>e.date&&e.date.slice(0,7)===month)
+  .sort((a,b)=>a.date.localeCompare(b.date)||a.id-b.id);
+}
+
+function render(){
+ renderSong();
+ $('monthTitle').textContent=month.slice(0,4)+'년 '+Number(month.slice(5))+'월';
+ const list=entriesForMonth();
+ $('patchGrid').innerHTML=list.length?list.map((e,i)=>{
+  const cat=CATEGORIES.find(c=>c.name===e.kind)||CATEGORIES[(e.pattern??i)%8];
+  return `<article class="patch ${cat.pattern}" style="background-color:${cat.color}" data-entry="${e.id}" tabindex="0" role="button">
+   <div class="pname">${cat.emoji} ${esc(e.name)}</div>
+   <div class="meta">${esc(e.kind)} · ${Number(e.date.slice(8))}일</div>
+   ${e.progress?`<div class="meta">${esc(e.progress)}</div>`:''}
+   <div class="rating">${'★'.repeat(e.stars||0)}${'☆'.repeat(5-(e.stars||0))}</div>
+   ${e.memo?`<div class="review">${esc(e.memo.length>42?e.memo.slice(0,42)+'…':e.memo)}</div>`:''}
+  </article>`;
+ }).join(''):'<div class="empty">아직 꿰맨 조각이 없어요.<br>위의 원단을 눌러 첫 기록을 남겨보세요.</div>';
+
+ document.querySelectorAll('[data-entry]').forEach(el=>{
+  const open=()=>openDetail(Number(el.dataset.entry));
+  el.addEventListener('click',open);
+  el.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();open()}});
+ });
+}
+
+function changeMonth(delta){
+ let [y,m]=month.split('-').map(Number);
+ let d=new Date(y,m-1+delta,1);
+ month=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ render();
+}
+
+function drawStars(){
+ $('stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" class="${n<=rating?'on':''}" data-star="${n}" aria-label="${n}점">★</button>`).join('');
+ document.querySelectorAll('[data-star]').forEach(b=>b.onclick=()=>{rating=Number(b.dataset.star);drawStars()});
+}
+
+function showModal(idx=0){
+ selectedPattern=idx;
+ const cat=CATEGORIES[idx]||CATEGORIES[0];
+ rating=5;
+ $('entryForm').reset();
+ $('date').value=today();
+ $('kind').value=cat.name;
+ $('modalTitle').textContent=`${cat.emoji} ${cat.name} 기록하기`;
+ drawStars();
+ $('modalBack').classList.add('show');
+ setTimeout(()=>$('name').focus(),60);
+}
+function closeModal(){$('modalBack').classList.remove('show')}
+
+function openDetail(id){
+ const e=data.entries.find(x=>x.id===id);
+ if(!e) return;
+ activeEntryId=id;
+ const cat=CATEGORIES.find(c=>c.name===e.kind)||CATEGORIES[0];
+ $('detailTitle').textContent=`${cat.emoji} ${e.name}`;
+ $('detailMeta').textContent=`${e.kind} · ${e.date}${e.progress?' · '+e.progress:''}`;
+ $('detailStars').textContent='★'.repeat(e.stars||0)+'☆'.repeat(5-(e.stars||0));
+ $('detailMemo').textContent=e.memo||'작성된 메모가 없어요.';
+ $('detailBack').classList.add('show');
+}
+function closeDetail(){$('detailBack').classList.remove('show');activeEntryId=null}
+
+$('deleteEntry').onclick=()=>{
+ if(activeEntryId==null) return;
+ data.entries=data.entries.filter(x=>x.id!==activeEntryId);
+ closeDetail();
+ persist();
+ toast('기록을 삭제했어요.');
+};
+
+document.querySelectorAll('[data-pattern]').forEach(el=>el.addEventListener('click',()=>{
+ el.classList.remove('shake');
+ void el.offsetWidth;
+ el.classList.add('shake');
+ setTimeout(()=>showModal(Number(el.dataset.pattern)),200);
+}));
+
+$('kind').addEventListener('change',()=>{
+ const cat=CATEGORIES.find(c=>c.name===$('kind').value);
+ if(cat){
+  selectedPattern=CATEGORIES.indexOf(cat);
+  $('modalTitle').textContent=`${cat.emoji} ${cat.name} 기록하기`;
+ }
+});
+
+$('entryForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const entry={
+  id:Date.now(),
+  kind:$('kind').value,
+  name:$('name').value.trim(),
+  date:$('date').value,
+  progress:$('progress').value.trim(),
+  memo:$('memo').value.trim(),
+  stars:rating,
+  pattern:selectedPattern
+ };
+ if(!entry.name) return;
+ data.entries.push(entry);
+ month=entry.date.slice(0,7);
+ closeModal();
+ persist();
+ toast('패치북에 꿰매었어요!');
+});
+
+$('closeModal').onclick=closeModal;
+$('cancel').onclick=closeModal;
+$('modalBack').addEventListener('click',e=>{if(e.target===$('modalBack'))closeModal()});
+$('closeDetail').onclick=closeDetail;
+$('okDetail').onclick=closeDetail;
+$('detailBack').addEventListener('click',e=>{if(e.target===$('detailBack'))closeDetail()});
+$('prevMonth').onclick=()=>changeMonth(-1);
+$('nextMonth').onclick=()=>changeMonth(1);
+
+$('backup').onclick=()=>{
+ const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);
+ a.download='취향패치북-백업.json';
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ toast('백업 파일을 저장했어요!');
+};
+$('restore').onclick=()=>$('restoreFile').click();
+$('restoreFile').onchange=async ev=>{
+ const file=ev.target.files[0];
+ if(!file) return;
+ try{
+  const parsed=JSON.parse(await file.text());
+  if(!parsed||!Array.isArray(parsed.entries)) throw new Error();
+  data={entries:parsed.entries,todaySong:parsed.todaySong||'',updatedAt:Date.now()};
+  persist();
+  toast('기록을 불러왔어요!');
+ }catch(e){
+  toast('올바른 백업 파일이 아니에요.');
+ }
+ ev.target.value='';
+};
+
+// Firebase 설정 파싱 (JSON 또는 JS 객체 리터럴)
+function parseFirebaseConfig(raw){
+ const trimmed=raw.trim();
+ try{
+  return JSON.parse(trimmed);
+ }catch(e){
+  const normalized=trimmed
+   .replace(/const\s+\w+\s*=\s*/,'')
+   .replace(/;\s*$/,'')
+   .replace(/([a-zA-Z0-9_]+)\s*:/g,'"$1":')
+   .replace(/'/g,'"');
+  return JSON.parse(normalized);
+ }
+}
+
+function connectFirebase(config,room){
+ if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null}
+ const appName='patchbook-'+room;
+ const existing=getApps().find(a=>a.name===appName);
+ const app=existing||initializeApp(config,appName);
+ const db=getFirestore(app);
+ const safeRoom=room.replace(/[^a-zA-Z0-9_-]/g,'_');
+ cloudDocRef=doc(db,'taste_patchbooks',safeRoom);
+
+ setSyncStatus('실시간 연동 중 ('+room+')',true);
+
+ unsubscribeCloud=onSnapshot(cloudDocRef,snap=>{
+  if(!snap.exists()){
+   if(data.entries.length||data.todaySong) pushToCloud();
+   return;
+  }
+  const remote=snap.data();
+  const remoteUpdated=remote.updatedAt||0;
+  const localUpdated=data.updatedAt||0;
+  if(Array.isArray(remote.entries)&&remoteUpdated>=localUpdated){
+   applyingRemote=true;
+   data={
+    entries:remote.entries,
+    todaySong:remote.todaySong||'',
+    updatedAt:remoteUpdated
+   };
+   persist(true);
+   applyingRemote=false;
+  }
+ },()=>{
+  setSyncStatus('연동 오류 (규칙/설정 확인)',false);
+ });
+}
+
+function openSyncModal(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(SYNC_KEY));
+  if(saved){
+   $('syncRoom').value=saved.room||'';
+   $('firebaseConfig').value=saved.rawConfig||'';
+  }
+ }catch(e){}
+ $('syncBack').classList.add('show');
+}
+function closeSyncModal(){$('syncBack').classList.remove('show')}
+
+$('openSyncModal').onclick=openSyncModal;
+$('closeSync').onclick=closeSyncModal;
+$('syncBack').addEventListener('click',e=>{if(e.target===$('syncBack'))closeSyncModal()});
+
+$('syncForm').addEventListener('submit',ev=>{
+ ev.preventDefault();
+ const room=$('syncRoom').value.trim();
+ const rawConfig=$('firebaseConfig').value.trim();
+ if(!room||!rawConfig) return;
+ try{
+  const config=parseFirebaseConfig(rawConfig);
+  if(!config.apiKey||!config.projectId) throw new Error('missing');
+  localStorage.setItem(SYNC_KEY,JSON.stringify({room,rawConfig}));
+  connectFirebase(config,room);
+  closeSyncModal();
+  toast('Firebase 실시간 연동을 시작했어요!');
+ }catch(e){
+  toast('Firebase 설정 형식을 확인해 주세요.');
+ }
+});
+
+$('clearSync').onclick=()=>{
+ if(unsubscribeCloud){unsubscribeCloud();unsubscribeCloud=null}
+ cloudDocRef=null;
+ localStorage.removeItem(SYNC_KEY);
+ $('syncRoom').value='';
+ $('firebaseConfig').value='';
+ setSyncStatus('로컬 저장 모드',false);
+ closeSyncModal();
+ toast('연동을 해제했어요.');
+};
+
+// 자동 재연결
+try{
+ const saved=JSON.parse(localStorage.getItem(SYNC_KEY));
+ if(saved&&saved.room&&saved.rawConfig){
+  const config=parseFirebaseConfig(saved.rawConfig);
+  connectFirebase(config,saved.room);
+ }
+}catch(e){}
+
+render();
+</script>
+</body>
+</html>
